@@ -2,11 +2,11 @@
 #define LOCATORCLIENT_H
 
 #include <QObject>
-#include "Settings.h"
+#include "config/types/ApiSettings.h"
 class LocatorClient : public QObject{
     Q_OBJECT
 public:
-    explicit LocatorClient(const DbSettings& sbSettings, QObject* parent = nullptr);
+    explicit LocatorClient(const ApiSettings& apiSettings, QObject* parent = nullptr);
 public slots:
 
 signals:

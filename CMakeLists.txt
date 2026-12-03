@@ -25,15 +25,11 @@ set(PROJECT_SOURCES
 
 add_executable(MAC2Loc ${PROJECT_SOURCES}
     src/Settings.h src/Settings.cpp
-    src/config/LogTypes.h
-    src/config/Logger.h
-    src/config/Logger.h src/config/Logger.cpp
-    src/data/SuccessRequest.h
-    src/data/FailedReqest.h
-    src/data/DatabaseWorker.h
+    src/config/LogTypes.h src/config/Logger.h src/config/Logger.cpp
+    src/data/SuccessRequest.h src/data/FailedReqest.h
     src/data/DatabaseWorker.h src/data/DatabaseWorker.cpp
-    src/config/types/ApiSettings.h
-    src/config/types/DbSettings.h)
+    src/config/types/ApiSettings.h src/config/types/DbSettings.h
+)
 
 target_link_libraries(MAC2Loc PRIVATE Qt${QT_VERSION_MAJOR}::Widgets
     Qt${QT_VERSION_MAJOR}::Sql ${PostgreSQL_LIBRARIES})
