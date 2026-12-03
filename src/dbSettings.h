@@ -8,6 +8,8 @@ struct DbSettings {
     QString databaseName="wifi_locator";
     QString user="postgres";
     QString password="root";
+
+    int refreshIntervalMs;
 };
 
 #endif // DBSETTINGS_H

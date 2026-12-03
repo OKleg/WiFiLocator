@@ -28,7 +28,11 @@ add_executable(MAC2Loc ${PROJECT_SOURCES}
     src/config/logTypes.h
     src/config/logger.h
     src/config/logger.h src/config/logger.cpp
-    src/dbSettings.h)
+    src/dbSettings.h
+    src/data/SuccessRequest.h
+    src/data/FailedReqest.h
+    src/data/DatabaseWorker.h
+    src/data/databaseworker.h src/data/databaseworker.cpp)
 
 target_link_libraries(MAC2Loc PRIVATE Qt${QT_VERSION_MAJOR}::Widgets
     Qt${QT_VERSION_MAJOR}::Sql ${PostgreSQL_LIBRARIES})

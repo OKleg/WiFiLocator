@@ -21,7 +21,6 @@ struct ApiSettings {
 };
 
 struct AppSettings {
-    int refreshIntervalMs;
     DbSettings db;
     ApiSettings api;
 };
