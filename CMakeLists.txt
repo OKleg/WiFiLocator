@@ -17,22 +17,23 @@ find_package(PostgreSQL REQUIRED)
 
 set(PROJECT_SOURCES
         src/main.cpp
-        src/ui/wifilocator.cpp
-        src/ui/wifilocator.h
-        src/ui/wifilocator.ui
+        src/ui/WiFiLocator.cpp
+        src/ui/WiFiLocator.h
+        src/ui/WiFiLocator.ui
         ${TS_FILES}
 )
 
 add_executable(MAC2Loc ${PROJECT_SOURCES}
-    src/settings.h src/settings.cpp
-    src/config/logTypes.h
-    src/config/logger.h
-    src/config/logger.h src/config/logger.cpp
-    src/dbSettings.h
+    src/Settings.h src/Settings.cpp
+    src/config/LogTypes.h
+    src/config/Logger.h
+    src/config/Logger.h src/config/Logger.cpp
     src/data/SuccessRequest.h
     src/data/FailedReqest.h
     src/data/DatabaseWorker.h
-    src/data/databaseworker.h src/data/databaseworker.cpp)
+    src/data/DatabaseWorker.h src/data/DatabaseWorker.cpp
+    src/config/types/ApiSettings.h
+    src/config/types/DbSettings.h)
 
 target_link_libraries(MAC2Loc PRIVATE Qt${QT_VERSION_MAJOR}::Widgets
     Qt${QT_VERSION_MAJOR}::Sql ${PostgreSQL_LIBRARIES})

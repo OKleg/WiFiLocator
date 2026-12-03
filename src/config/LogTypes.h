@@ -3,8 +3,6 @@
 #include <QMetaType>
 #include <QString>
 
-
-
 enum class LogCategory {
     Info,
     Success,

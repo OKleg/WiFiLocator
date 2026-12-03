@@ -1,5 +1,5 @@
-#include "ui/wifilocator.h"
-#include "./ui_wifilocator.h"
+#include "ui/WiFiLocator.h"
+#include "./ui_WiFiLocator.h"
 
 #include <QVBoxLayout>
 #include <QPushButton>

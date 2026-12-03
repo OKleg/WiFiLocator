@@ -9,12 +9,12 @@
 
 struct SuccessRequest {
     qint64 id = 0;
-    QDateTime createdAt;
     QString macAddress;
     double latitude = qQNaN();
     double longitude = qQNaN();
     double nLatitude = qQNaN();
     double nLongitude = qQNaN();
+    QDateTime createdAt;
 };
 
 Q_DECLARE_METATYPE(SuccessRequest)

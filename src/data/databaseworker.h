@@ -4,7 +4,7 @@
 #include <QObject>
 #include <QTimer>
 
-#include "dbSettings.h"
+#include "config/types/dbSettings.h"
 #include "SuccessRequest.h"
 #include "FailedReqest.h"
 #include "config/LogTypes.h"
@@ -13,7 +13,7 @@ class DatabaseWorker : public QObject
 {
     Q_OBJECT
 public:
-    const int MAX_READ_RECORDS = 1000;
+    const int MAX_READ_RECORDS = 100;
 
     explicit DatabaseWorker(const DbSettings& sbSettings, QObject* parent = nullptr);
     ~DatabaseWorker() override;

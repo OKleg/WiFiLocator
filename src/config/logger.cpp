@@ -2,7 +2,6 @@
 #include <QDateTime>
 #include <QTextStream>
 
-
 Logger::Logger(const QString& logFilePath, QObject* parent)
     : QObject(parent), m_file(logFilePath) {
     qRegisterMetaType<LogCategory>("LogCategory");

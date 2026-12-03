@@ -1,13 +1,14 @@
 #include "ui/wifilocator.h"
 
-#include "settings.h"
+
 #include <QApplication>
 #include <QLocale>
 #include <QDir>
 #include <QLineEdit>
 #include <QStandardPaths>
-#include <config/logger.h>
-#include <data/databaseworker.h>
+
+#include "Settings.h"
+#include "config/Logger.h"
 
 int main(int argc, char *argv[])
 {
