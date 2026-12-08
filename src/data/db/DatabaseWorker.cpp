@@ -227,8 +227,8 @@ void DatabaseWorker::fetchAllTables(){
             SuccessRequest req;
             req.id = query.value(0).toLongLong();
             req.macAddress =query.value(1).toString();
-            req.latitude =query.value(2).isNull() ? qQNaN() : query.value(2).toDouble();
-            req.longitude =query.value(3).isNull() ? qQNaN() : query.value(3).toDouble();
+            req.latitude =query.value(2).isNull() ? 0.0 : query.value(2).toDouble();
+            req.longitude =query.value(3).isNull() ? 0.0 : query.value(3).toDouble();
             req.nLatitude =query.value(4).isNull() ? qQNaN() : query.value(4).toDouble();
             req.nLongitude =query.value(5).isNull() ? qQNaN() : query.value(5).toDouble();
             req.createdAt = query.value(6).toDateTime();

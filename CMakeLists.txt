@@ -26,10 +26,15 @@ set(PROJECT_SOURCES
 add_executable(MAC2Loc ${PROJECT_SOURCES}
     src/Settings.h src/Settings.cpp
     src/config/LogTypes.h src/config/Logger.h src/config/Logger.cpp
-    src/data/models/SuccessRequest.h src/data/models/FailedReqest.h
+    src/data/db/types/SuccessRequest.h src/data/db/types/FailedRequest.h
     src/data/db/DatabaseWorker.h src/data/db/DatabaseWorker.cpp
     src/config/types/ApiSettings.h src/config/types/DbSettings.h
     src/data/api/LocatorClient.h src/data/api/LocatorClient.cpp
+    src/data/models/SuccessTableModel.h
+    src/data/models/FailedTableModel.h
+    src/data/models/SuccessTableModel.cpp
+    src/data/models/FailedTableModel.cpp
+    src/services/csvexporter.h src/services/csvexporter.cpp
 )
 
 target_link_libraries(MAC2Loc PRIVATE Qt${QT_VERSION_MAJOR}::Widgets

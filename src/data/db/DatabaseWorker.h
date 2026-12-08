@@ -5,8 +5,8 @@
 #include <QTimer>
 
 #include "config/types/DbSettings.h"
-#include "data/models/SuccessRequest.h"
-#include "data/models/FailedReqest.h"
+#include "data/db/types/SuccessRequest.h"
+#include "data/db/types/FailedRequest.h"
 #include "config/LogTypes.h"
 
 class DatabaseWorker : public QObject

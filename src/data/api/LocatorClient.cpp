@@ -23,11 +23,6 @@ QString LocatorClient::normalizeMAC(QString mac){
 void LocatorClient::requestLocation(const QString &macAddress, int signalStrength){
     QString mac = normalizeMAC(macAddress);
 
-    if (mac.length() != 12) {
-        emit requestFailed(macAddress, "400", "Неверный формат MAC-адреса");
-        return;
-    }
-
     QUrl url(_apiSettings.baseUrl);
     QUrlQuery query;
     //old query
@@ -88,9 +83,7 @@ QByteArray LocatorClient::serializePayload(const QString &mac, int signalStrengt
     return payload;
 }
 //old Api
-void LocatorClient::parseXmlResponse(const QString &mac, const QByteArray &data) {
-
-}
+// void LocatorClient::parseXmlResponse(const QString &mac, const QByteArray &data) {  }
 
 /*
 {
@@ -118,8 +111,8 @@ void LocatorClient::parseJsonResponse(const QString &mac, const QByteArray &data
         if (obj.contains("location") && obj.value("location").toObject().contains("point") ) {
             QJsonObject point = obj.value("location").toObject().value("point").toObject(); //coordinates
             //double lat = point.value("lat").isDouble()? point.value("lat").toDouble(): qQNaN();
-            double lat = point.value("lat").isDouble()? point.value("lat").toDouble(): qQNaN();//latitude
-            double lon = point.value("lon").isDouble()? point.value("lon").toDouble(): qQNaN();//longitude
+            double lat =  point.value("lat").toDouble(qQNaN());//latitude
+            double lon = point.value("lon").toDouble(qQNaN()) ;//longitude
             if (!qIsFinite(lat) || !qIsFinite(lon)) {
                 emit logMessage(LogCategory::ApiError, "Отсутствуют координаты в ответе API на" + mac);
                 emit requestFailed(mac, "INVALID_COORDS", "нет координат в ответе");
