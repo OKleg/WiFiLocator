@@ -20,7 +20,7 @@ int main(int argc, char *argv[])
     const QString logPath = QDir(appDir).filePath("app.log");
     qRegisterMetaType<LogCategory>("LogCategory");
     Logger logger(logPath);
-    logger.log(LogCategory::Info, "Приложение запущено");
+
 
     const QString settingsPath = appDir + QDir::separator() + "settings.ini";
     Settings settings(settingsPath);
@@ -28,9 +28,9 @@ int main(int argc, char *argv[])
 
 
 
-
     // createConnection(settings.app().db);
 
+    logger.log(LogCategory::Info, "Приложение запущено");
     WiFiLocator w;
     w.show();
 

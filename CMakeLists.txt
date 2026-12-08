@@ -9,8 +9,8 @@ set(CMAKE_AUTORCC ON)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(QT NAMES Qt5 REQUIRED COMPONENTS Widgets Sql)
-find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets Sql)
+find_package(QT NAMES Qt5 REQUIRED COMPONENTS Network Widgets Sql)
+find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Network Widgets Sql)
 find_package(PostgreSQL REQUIRED)
 
 # set(TS_FILES MAC2Loc_ru_KZ.ts)
@@ -27,12 +27,14 @@ add_executable(MAC2Loc ${PROJECT_SOURCES}
     src/Settings.h src/Settings.cpp
     src/config/LogTypes.h src/config/Logger.h src/config/Logger.cpp
     src/data/SuccessRequest.h src/data/FailedReqest.h
-    src/data/DatabaseWorker.h src/data/DatabaseWorker.cpp
+    src/data/db/DatabaseWorker.h src/data/db/DatabaseWorker.cpp
     src/config/types/ApiSettings.h src/config/types/DbSettings.h
+    src/data/api/LocatorClient.h src/data/api/LocatorClient.cpp
 )
 
 target_link_libraries(MAC2Loc PRIVATE Qt${QT_VERSION_MAJOR}::Widgets
-    Qt${QT_VERSION_MAJOR}::Sql ${PostgreSQL_LIBRARIES})
+    Qt${QT_VERSION_MAJOR}::Sql ${PostgreSQL_LIBRARIES}
+    Qt5::Network)
 
 target_include_directories(${PROJECT_NAME} PRIVATE src)
 

@@ -4,9 +4,9 @@
 #include <QObject>
 #include <QTimer>
 
-#include "config/types/dbSettings.h"
-#include "SuccessRequest.h"
-#include "FailedReqest.h"
+#include "config/types/DbSettings.h"
+#include "data/SuccessRequest.h"
+#include "data/FailedReqest.h"
 #include "config/LogTypes.h"
 
 class DatabaseWorker : public QObject

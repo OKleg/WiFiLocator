@@ -9,7 +9,7 @@ struct DbSettings {
     QString user="postgres";
     QString password="root";
 
-    int refreshIntervalMs;
+    int refreshIntervalMs = 5000;
 };
 
 #endif // DBSETTINGS_H

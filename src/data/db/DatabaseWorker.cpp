@@ -1,10 +1,11 @@
-#include "data/DatabaseWorker.h"
+#include "data/db/DatabaseWorker.h"
 
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
 #include <QVariant>
 #include <QtNumeric>
+
 
 DatabaseWorker::DatabaseWorker(const DbSettings& dbSettings, QObject* parent): QObject(parent), _dbSettings(dbSettings) {
     static int counter = 0;

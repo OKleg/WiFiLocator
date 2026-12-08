@@ -29,16 +29,20 @@ void Settings::loadSettings(QSettings &settings){
     _db.databaseName = settings.value("databaseName", "wifi_locator").toString();
     _db.user = settings.value("user", "postgres").toString();
     _db.password = settings.value("password").toString();
+    _db.refreshIntervalMs = settings.value("refreshIntervalMs", 5000).toInt();
     settings.endGroup();
 
-
-    settings.beginGroup("App");
-    _db.refreshIntervalMs = settings.value("refreshIntervalMs", 5000).toInt();
-    _api.requestTimeoutMs = settings.value("requestTimeoutMs", 10000).toInt();
+    settings.beginGroup("Api");
     //...
     //TODO API KEY
     //...
     _api.apiKey = settings.value("ApiKey", "...").toString();
+
+    //_api.oldBaseUrl = settings.value("ApiKey", "https://api.lbs.yandex.net/cellid_location/").toString();
+    _api.baseUrl = settings.value("ApiKey", "https://locator.api.maps.yandex.ru/v1/locate").toString();
+
+    int requestTimeoutMs = settings.value("requestTimeoutMs", 10000).toInt();
+    _api.requestTimeoutMs = requestTimeoutMs>0? requestTimeoutMs : 5000;
     settings.endGroup();
 
     qInfo() << "Конфигурация загружена";
@@ -54,11 +58,12 @@ void Settings::createDefaultSettings(QSettings &settings){
     settings.setValue("databaseName", _db.databaseName);
     settings.setValue("user", _db.user);
     settings.setValue("password", _db.password);
+    settings.setValue("refreshIntervalMs", _db.refreshIntervalMs);
     settings.endGroup();
 
-    settings.beginGroup("App");
-    settings.setValue("refreshIntervalMs", _db.refreshIntervalMs);
+    settings.beginGroup("Api");
     settings.setValue("requestTimeoutMs", _api.requestTimeoutMs);
+    settings.setValue("baseUrl", _api.baseUrl);
     //...
     //TODO: API_KRY
     //...
