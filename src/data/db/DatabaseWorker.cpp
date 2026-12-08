@@ -76,7 +76,7 @@ bool DatabaseWorker::ensureConnected(){
     if (!db.open()) {
          bool dbNotFound = db.lastError().nativeErrorCode() == "3D000"
             || db.lastError().text().contains("does not exist");
-        if (!dbNotFound || !createDatabaseIfNeeded() || !db.open()) {
+        if (!dbNotFound || !createDatabase() || !db.open()) {
             setConnected(false);
             emit logMessage(LogCategory::DatabaseError, "Ошибка подключения к БД: " + db.lastError().text());
             return false;
@@ -91,7 +91,7 @@ bool DatabaseWorker::ensureConnected(){
     return createTables();
 }
 
-bool DatabaseWorker::createDatabaseIfNeeded() {
+bool DatabaseWorker::createDatabase() {
     QString tempConn = _connectionName + "_init";
     bool created = false;
     {

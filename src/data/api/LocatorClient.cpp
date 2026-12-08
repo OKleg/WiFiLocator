@@ -33,7 +33,7 @@ void LocatorClient::requestLocation(const QString &macAddress, int signalStrengt
     //old query
     //query.addQueryItem("wifinetworks", QString("%1:%2").arg(mac).arg(signalStrength));
 
-    //new query
+    //new
     query.addQueryItem("apikey", _apiSettings.apiKey);
     url.setQuery(query);
 
@@ -46,16 +46,25 @@ void LocatorClient::requestLocation(const QString &macAddress, int signalStrengt
     emit requestStarted();
     //QNetworkReply* reply = _networkManager->get(request); // old api
     QNetworkReply* reply = _networkManager->post(request, payload);
-    QObject::connect(reply, &QNetworkReply::finished, this, [this, macAddress, reply](){
 
+    QObject::connect(reply, &QNetworkReply::finished, this, [this, macAddress, reply](){
         emit requestFinished();
+        int httpStatus = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        QByteArray data = reply->readAll();
 
         if (reply->error()  != QNetworkReply::NoError){
-            emit logMessage(LogCategory::NetworkError,reply->errorString());
-            emit requestFailed(macAddress, QString::number(reply->error()), reply->errorString());
+            QString errorMsg = QString::fromUtf8(data);
+            if (httpStatus>0) {
+                emit logMessage(LogCategory::ApiError,reply->errorString() + "\n" + errorMsg);
+                emit requestFailed(macAddress, QString::number(httpStatus), errorMsg.trimmed().isEmpty() ? reply->errorString(): errorMsg);
+            } else {
+                emit logMessage(LogCategory::NetworkError,reply->errorString());
+                emit requestFailed(macAddress, QString::number(reply->error()), reply->errorString());
+            }
+
         } else {
-            QByteArray data = reply->readAll();
-            parseXmlResponse(macAddress, data);
+            //parseXmlResponse(macAddress, data);
+            parseJsonResponse(macAddress,data);
         }
         reply->deleteLater();
     });
@@ -83,14 +92,46 @@ void LocatorClient::parseXmlResponse(const QString &mac, const QByteArray &data)
 
 }
 
+/*
+{
+      "location": {
+        "point": {
+            "lat": 55.75586318969727,
+            "lon": 37.61769866943359
+        },
+        "accuracy": 40
+    }
+}
+*/
+
 void LocatorClient::parseJsonResponse(const QString &mac, const QByteArray &data) {
     QJsonParseError parseError;
     QJsonDocument doc = QJsonDocument::fromJson(data, &parseError);
+    if (parseError.error  != QJsonParseError::NoError) {
+        emit logMessage(LogCategory::ApiError,parseError.errorString());
+        emit requestFailed(mac, "PARSE_ERROR", parseError.errorString());
+        return;
+    }
+    if(doc.isObject()) {
+        QJsonObject obj = doc.object();
+
+        if (obj.contains("location") && obj.value("location").toObject().contains("point") ) {
+            QJsonObject point = obj.value("location").toObject().value("point").toObject(); //coordinates
+            //double lat = point.value("lat").isDouble()? point.value("lat").toDouble(): qQNaN();
+            double lat = point.value("lat").isDouble()? point.value("lat").toDouble(): qQNaN();//latitude
+            double lon = point.value("lon").isDouble()? point.value("lon").toDouble(): qQNaN();//longitude
+            if (!qIsFinite(lat) || !qIsFinite(lon)) {
+                emit logMessage(LogCategory::ApiError, "Отсутствуют координаты в ответе API на" + mac);
+                emit requestFailed(mac, "INVALID_COORDS", "нет координат в ответе");
+                return;
+            }
+            // этих двух в новом апи нет как я понял
+            // double nlat = point.value("nlat").isDouble()? point.value("nlat").toDouble(): qQNaN(); //nlatitude
+            // double nlon = point.value("nlon").isDouble()? point.value("nlon").toDouble(): qQNaN();//nlongitude
+
+            emit logMessage(LogCategory::Success, mac);
+            emit locationFound(mac,lat,lon/*,nlat,nlon*/);
+        } else emit requestFailed(mac, "EMPTY_RESPONSE", "Пустой ответ");
+    }
+
 }
-
-
-
-
-
-
-

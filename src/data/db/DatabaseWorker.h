@@ -5,8 +5,8 @@
 #include <QTimer>
 
 #include "config/types/DbSettings.h"
-#include "data/SuccessRequest.h"
-#include "data/FailedReqest.h"
+#include "data/models/SuccessRequest.h"
+#include "data/models/FailedReqest.h"
 #include "config/LogTypes.h"
 
 class DatabaseWorker : public QObject
@@ -30,7 +30,7 @@ signals:
     void failedRecordsLoaded(const QVector<FailedRequest>& records);
     void logMessage(LogCategory category, const QString& message);
 private:
-    bool createDatabaseIfNeeded();
+    bool createDatabase();
     bool ensureConnected();
     bool createTables();
     void setConnected(bool state);

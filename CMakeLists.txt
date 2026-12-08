@@ -26,7 +26,7 @@ set(PROJECT_SOURCES
 add_executable(MAC2Loc ${PROJECT_SOURCES}
     src/Settings.h src/Settings.cpp
     src/config/LogTypes.h src/config/Logger.h src/config/Logger.cpp
-    src/data/SuccessRequest.h src/data/FailedReqest.h
+    src/data/models/SuccessRequest.h src/data/models/FailedReqest.h
     src/data/db/DatabaseWorker.h src/data/db/DatabaseWorker.cpp
     src/config/types/ApiSettings.h src/config/types/DbSettings.h
     src/data/api/LocatorClient.h src/data/api/LocatorClient.cpp

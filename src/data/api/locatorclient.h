@@ -5,6 +5,7 @@
 #include <QNetworkAccessManager>
 #include <QObject>
 #include <QString>
+#include <QtNumeric>
 #include "config/LogTypes.h"
 #include "config/types/ApiSettings.h"
 
@@ -20,7 +21,7 @@ signals:
     void requestStarted();
     void requestFinished();
 
-    void locationFound(const QString &mac, double lat, double lon, double nLat, double nLon);
+    void locationFound(const QString &mac, double lat, double lon, double nLat= qQNaN(), double nLon= qQNaN());
     void requestFailed(const QString &mac, const QString &errorCode, const QString &errorMessage);
 
     void logMessage(LogCategory category, const QString &message);
