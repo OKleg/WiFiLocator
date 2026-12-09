@@ -75,7 +75,7 @@ bool DatabaseWorker::ensureConnected(){
 
     if (!db.open()) {
          bool dbNotFound = db.lastError().nativeErrorCode() == "3D000"
-            || db.lastError().text().contains("does not exist");
+            || db.lastError().text().contains("does not exist") || db.lastError().text().contains("не существует");
         if (!dbNotFound || !createDatabase() || !db.open()) {
             setConnected(false);
             emit logMessage(LogCategory::DatabaseError, "Ошибка подключения к БД: " + db.lastError().text());

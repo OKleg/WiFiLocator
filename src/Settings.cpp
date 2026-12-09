@@ -36,10 +36,10 @@ void Settings::loadSettings(QSettings &settings){
     //...
     //TODO API KEY
     //...
-    _api.apiKey = settings.value("ApiKey", "...").toString();
+    _api.apiKey = settings.value("apiKey", "...").toString();
 
-    //_api.oldBaseUrl = settings.value("ApiKey", "https://api.lbs.yandex.net/cellid_location/").toString();
-    _api.baseUrl = settings.value("ApiKey", "https://locator.api.maps.yandex.ru/v1/locate").toString();
+    //_api.oldBaseUrl = settings.value("baseUrl", "https://api.lbs.yandex.net/cellid_location/").toString();
+    _api.baseUrl = settings.value("baseUrl", "https://locator.api.maps.yandex.ru/v1/locate").toString();
 
     int requestTimeoutMs = settings.value("requestTimeoutMs", 10000).toInt();
     _api.requestTimeoutMs = requestTimeoutMs>0? requestTimeoutMs : 5000;

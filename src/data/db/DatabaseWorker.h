@@ -37,7 +37,7 @@ private:
 
     DbSettings _dbSettings;
     QString _connectionName = "pg_connection";
-    QTimer _timer;
+    QTimer _timer{this};
     bool _connected = false;
     bool _tableIsCreated = false;
 };

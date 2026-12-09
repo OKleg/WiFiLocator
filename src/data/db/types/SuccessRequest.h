@@ -10,8 +10,8 @@
 struct SuccessRequest {
     qint64 id = 0;
     QString macAddress;
-    double latitude = qQNaN();
-    double longitude = qQNaN();
+    double latitude = 0.0;
+    double longitude = 0.0;
     double nLatitude = qQNaN();
     double nLongitude = qQNaN();
     QDateTime createdAt;
