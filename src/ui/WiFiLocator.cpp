@@ -1,7 +1,7 @@
 #include "ui/WiFiLocator.h"
 #include "ui_WiFiLocator.h"
 
-#include "services/csvexporter.h"
+#include "services/Services.h"
 #include <QFileDialog>
 #include <QHeaderView>
 #include <QMessageBox>
@@ -92,7 +92,7 @@ void WiFiLocator::onExportCsvClicked() {
     }
 
     QString errorMsg;
-    if (!CsvExporter::exportCsv(&_proxyModel, filePath, &errorMsg)) {
+    if (!Services::exportCsv(&_proxyModel, filePath, &errorMsg)) {
         QMessageBox::warning(this, "Ошибка экспорта", errorMsg);
     }
 }

@@ -24,7 +24,6 @@ QString LocatorClient::normalizeMAC(QString mac){
 
 void LocatorClient::requestLocation(const QString &macAddress, int signalStrength){
     QString mac = normalizeMAC(macAddress);
-    qInfo() << QString("Выполняется requestLocation %1:%2").arg(mac).arg(signalStrength);
     bool useNewJsonApi = !_apiSettings.apiKey.isEmpty();
     QUrl url(useNewJsonApi ? _apiSettings.baseUrl : _apiSettings.oldBaseUrl);
     QUrlQuery query;
@@ -57,24 +56,19 @@ void LocatorClient::requestLocation(const QString &macAddress, int signalStrengt
         if (reply->error()  != QNetworkReply::NoError){
 
             QString errorMsg = QString::fromUtf8(data);
-            qInfo() << "reply->error()  != QNetworkReply::NoError  ---> " + errorMsg;
             if (httpStatus>0) {
-                emit logMessage(LogCategory::ApiError,reply->errorString() + "\n" + errorMsg);
-                emit requestFailed(macAddress, QString::number(httpStatus), errorMsg.trimmed().isEmpty() ? reply->errorString(): errorMsg);
+                if (!useNewJsonApi && data.trimmed().startsWith('<')) { parseXmlResponse(macAddress, data); }
+                else {
+                    emit logMessage(LogCategory::ApiError,reply->errorString() + "\n" + errorMsg);
+                    emit requestFailed(macAddress, QString::number(httpStatus), errorMsg.trimmed().isEmpty() ? reply->errorString(): errorMsg);
+                }
             } else {
                 emit logMessage(LogCategory::NetworkError,reply->errorString());
                 emit requestFailed(macAddress, QString::number(reply->error()), reply->errorString());
             }
 
         } else {
-            qInfo() << "QNetworkReply::NoError \n ";
-            if (useNewJsonApi) {
-                qInfo() << "use parseJsonResponse, JSON";
-                parseJsonResponse(macAddress, data);
-            } else {
-                qInfo() << "use parseXmlResponse, XML";
-                parseXmlResponse(macAddress, data);
-            }
+            if (useNewJsonApi) parseJsonResponse(macAddress, data); else parseXmlResponse(macAddress, data);
         }
         reply->deleteLater();
     });

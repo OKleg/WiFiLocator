@@ -1,13 +1,14 @@
-#ifndef CSVEXPORTER_H
-#define CSVEXPORTER_H
+#ifndef SERVICES_H
+#define SERVICES_H
 
 #include <QAbstractItemModel>
 #include<QString>
 
 
-namespace CsvExporter
+namespace Services
 {
   bool exportCsv(QAbstractItemModel* model, const QString& filePath, QString* errorMsg = nullptr);
+
 };
 
-#endif // CSVEXPORTER_H
+#endif // SERVICES_H

@@ -1,4 +1,4 @@
-#include "services/csvexporter.h"
+#include "services/Services.h"
 #include <QFile>
 #include <QTextStream>
 
@@ -13,7 +13,7 @@ QString escapeString(const QString &str){
 }
 
 }
-namespace CsvExporter {
+namespace Services {
     bool exportCsv(QAbstractItemModel* model, const QString& filePath, QString* errorMsg){
 
         if (!model) {

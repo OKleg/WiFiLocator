@@ -32,7 +32,7 @@ add_executable(MAC2Loc ${PROJECT_SOURCES}
     src/data/api/LocatorClient.h src/data/api/LocatorClient.cpp
     src/data/models/SuccessTableModel.h src/data/models/FailedTableModel.h
     src/data/models/SuccessTableModel.cpp src/data/models/FailedTableModel.cpp
-    src/services/CsvExporter.h src/services/CsvExporter.cpp
+    src/services/Services.h src/services/Services.cpp
     README.md
 )
 
