@@ -14,10 +14,6 @@ public:
 
 public slots:
     void log(LogCategory category, const QString& message);
-
-signals:
-    void messageLogged(const QString& formattedLine, LogCategory category);
-
 private:
     QFile m_file;
 };

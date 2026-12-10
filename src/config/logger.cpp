@@ -26,5 +26,4 @@ void Logger::log(LogCategory category, const QString& message) {
         out.flush();
     }
 
-    emit messageLogged(formatted, category);
 }

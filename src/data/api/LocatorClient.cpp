@@ -2,12 +2,14 @@
 
 #include <QNetworkReply>
 #include <QNetworkRequest>
-
+#include <QXmlStreamReader>
 #include <QRegularExpression>
 #include <QUrlQuery>
 #include <QJsonObject>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QDebug>
+
 
 LocatorClient::LocatorClient(const ApiSettings &apiSettings, QObject *parent)
     : QObject(parent), _apiSettings(apiSettings)
@@ -22,33 +24,40 @@ QString LocatorClient::normalizeMAC(QString mac){
 
 void LocatorClient::requestLocation(const QString &macAddress, int signalStrength){
     QString mac = normalizeMAC(macAddress);
-
-    QUrl url(_apiSettings.baseUrl);
+    qInfo() << QString("Выполняется requestLocation %1:%2").arg(mac).arg(signalStrength);
+    bool useNewJsonApi = !_apiSettings.apiKey.isEmpty();
+    QUrl url(useNewJsonApi ? _apiSettings.baseUrl : _apiSettings.oldBaseUrl);
     QUrlQuery query;
-    //old query
-    //query.addQueryItem("wifinetworks", QString("%1:%2").arg(mac).arg(signalStrength));
-
-    //new
-    query.addQueryItem("apikey", _apiSettings.apiKey);
+    if (useNewJsonApi){
+        query.addQueryItem("apikey", _apiSettings.apiKey);
+    } else {
+        query.addQueryItem("wifinetworks", QString("%1:%2").arg(mac).arg(signalStrength));
+    }
     url.setQuery(query);
-
     QNetworkRequest request(url);
-    request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
     request.setTransferTimeout(_apiSettings.requestTimeoutMs);
 
-    QByteArray payload = serializePayload(mac,signalStrength);
 
     emit requestStarted();
-    //QNetworkReply* reply = _networkManager->get(request); // old api
-    QNetworkReply* reply = _networkManager->post(request, payload);
+    QNetworkReply* reply = nullptr;
 
-    QObject::connect(reply, &QNetworkReply::finished, this, [this, macAddress, reply](){
+    if (useNewJsonApi){
+        request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
+        reply = _networkManager->post(request, serializePayload(mac, signalStrength));
+    }
+    else {
+        reply = _networkManager->get(request);
+    }
+
+    QObject::connect(reply, &QNetworkReply::finished, this, [this, macAddress, useNewJsonApi, reply](){
         emit requestFinished();
         int httpStatus = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         QByteArray data = reply->readAll();
 
         if (reply->error()  != QNetworkReply::NoError){
+
             QString errorMsg = QString::fromUtf8(data);
+            qInfo() << "reply->error()  != QNetworkReply::NoError  ---> " + errorMsg;
             if (httpStatus>0) {
                 emit logMessage(LogCategory::ApiError,reply->errorString() + "\n" + errorMsg);
                 emit requestFailed(macAddress, QString::number(httpStatus), errorMsg.trimmed().isEmpty() ? reply->errorString(): errorMsg);
@@ -58,8 +67,14 @@ void LocatorClient::requestLocation(const QString &macAddress, int signalStrengt
             }
 
         } else {
-            //parseXmlResponse(macAddress, data);
-            parseJsonResponse(macAddress,data);
+            qInfo() << "QNetworkReply::NoError \n ";
+            if (useNewJsonApi) {
+                qInfo() << "use parseJsonResponse, JSON";
+                parseJsonResponse(macAddress, data);
+            } else {
+                qInfo() << "use parseXmlResponse, XML";
+                parseXmlResponse(macAddress, data);
+            }
         }
         reply->deleteLater();
     });
@@ -83,7 +98,43 @@ QByteArray LocatorClient::serializePayload(const QString &mac, int signalStrengt
     return payload;
 }
 //old Api
-// void LocatorClient::parseXmlResponse(const QString &mac, const QByteArray &data) {  }
+ void LocatorClient::parseXmlResponse(const QString &mac, const QByteArray &data) {
+     QXmlStreamReader xml(data);
+
+     while (!xml.atEnd() && !xml.hasError()) {
+         if (xml.readNext() != QXmlStreamReader::StartElement) {
+             continue;
+         }
+         if (xml.name() == "coordinates") {
+             QXmlStreamAttributes attrs = xml.attributes();
+             bool okLat = false, okLon = false;
+             double lat = attrs.value("latitude").toDouble(&okLat);
+             double lon = attrs.value("longitude").toDouble(&okLon);
+             if (!okLat || !okLon) {
+                 emit logMessage(LogCategory::ApiError, "Некорректные координаты в ответе API для " + mac);
+                 emit requestFailed(mac, "INVALID_COORDS", "Некорректные координаты в ответе");
+                 return;
+             }
+             bool okNLat = false, okNLon = false;
+             double nLat = attrs.value("nlatitude").toDouble(&okNLat);
+             double nLon = attrs.value("nlongitude").toDouble(&okNLon);
+
+             emit logMessage(LogCategory::Success, mac+";"+lat+";"+lon+";"+nLat+";"+nLon);
+             emit locationFound(mac, lat, lon, okNLat ? nLat : qQNaN(), okNLon ? nLon : qQNaN());
+             return;
+         }
+         if (xml.name() == "error") {
+             QString code = xml.attributes().value("code").toString();
+             QString msg = xml.readElementText().trimmed();
+             emit logMessage(LogCategory::ApiError, QString("Ошибка API (%1): %2").arg(code, msg));
+             emit requestFailed(mac, code.isEmpty() ? "API_ERROR" : code, msg);
+             return;
+         }
+         QString err = xml.hasError() ? xml.errorString() : "Пустой или неизвестный XML-ответ";
+         emit logMessage(LogCategory::ApiError, err);
+         emit requestFailed(mac, "XML_ERROR", err);
+     }
+ }
 
 /*
 {
@@ -101,7 +152,7 @@ void LocatorClient::parseJsonResponse(const QString &mac, const QByteArray &data
     QJsonParseError parseError;
     QJsonDocument doc = QJsonDocument::fromJson(data, &parseError);
     if (parseError.error  != QJsonParseError::NoError) {
-        emit logMessage(LogCategory::ApiError,parseError.errorString());
+        emit logMessage(LogCategory::ApiError, parseError.errorString());
         emit requestFailed(mac, "PARSE_ERROR", parseError.errorString());
         return;
     }
@@ -109,21 +160,16 @@ void LocatorClient::parseJsonResponse(const QString &mac, const QByteArray &data
         QJsonObject obj = doc.object();
 
         if (obj.contains("location") && obj.value("location").toObject().contains("point") ) {
-            QJsonObject point = obj.value("location").toObject().value("point").toObject(); //coordinates
-            //double lat = point.value("lat").isDouble()? point.value("lat").toDouble(): qQNaN();
-            double lat =  point.value("lat").toDouble(qQNaN());//latitude
-            double lon = point.value("lon").toDouble(qQNaN()) ;//longitude
+            QJsonObject point = obj.value("location").toObject().value("point").toObject();
+             double lat =  point.value("lat").toDouble(qQNaN());
+            double lon = point.value("lon").toDouble(qQNaN()) ;
             if (!qIsFinite(lat) || !qIsFinite(lon)) {
                 emit logMessage(LogCategory::ApiError, "Отсутствуют координаты в ответе API на" + mac);
                 emit requestFailed(mac, "INVALID_COORDS", "нет координат в ответе");
                 return;
             }
-            // этих двух в новом апи нет как я понял
-            // double nlat = point.value("nlat").isDouble()? point.value("nlat").toDouble(): qQNaN(); //nlatitude
-            // double nlon = point.value("nlon").isDouble()? point.value("nlon").toDouble(): qQNaN();//nlongitude
-
-            emit logMessage(LogCategory::Success, mac);
-            emit locationFound(mac,lat,lon/*,nlat,nlon*/);
+            emit logMessage(LogCategory::Success, mac +";"+lat +";"+lon);
+            emit locationFound(mac,lat,lon);
         } else emit requestFailed(mac, "EMPTY_RESPONSE", "Пустой ответ");
     }
 

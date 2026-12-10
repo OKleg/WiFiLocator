@@ -5,14 +5,9 @@
 #include<QString>
 
 
-class CsvExporter
+namespace CsvExporter
 {
-public:
-   CsvExporter() = delete;
-
-    static bool exportCsv(QAbstractItemModel* model, const QString& filePath, QString* errorMsg = nullptr);
-private:
-   static QString escapeString(const QString &str);
+  bool exportCsv(QAbstractItemModel* model, const QString& filePath, QString* errorMsg = nullptr);
 };
 
 #endif // CSVEXPORTER_H

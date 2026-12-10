@@ -9,6 +9,7 @@
 #include "config/LogTypes.h"
 #include "config/types/ApiSettings.h"
 
+
 class LocatorClient : public QObject
 {
     Q_OBJECT
@@ -16,7 +17,7 @@ public:
     explicit LocatorClient(const ApiSettings &apiSettings, QObject *parent = nullptr);
 
 public slots:
-    void requestLocation(const QString &macAddress, int signalStrength = -30);
+    void requestLocation(const QString &macAddress, int signalStrength = -50);
 signals:
     void requestStarted();
     void requestFinished();
