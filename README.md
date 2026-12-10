@@ -11,7 +11,7 @@ https://wiki.overbyte.eu/wiki/index.php/ICS_Download#:~:text=OpenSSL%20Binaries%
     sudo apt update && sudo apt install -y qtbase5-dev libqt5sql5-psql libssl-dev cmake g++
 ```
 
-В файл **settings.ini** вписать свой пароль от PostgreSQL и apiKey
+В файл **settings.ini** вписать свой пароль от PostgreSQL и apiKey(не обязательно);
 
 Ключ Api можно получить на [сайте API Яндекс Карт](https://yandex.ru/maps-api/console/tariffs?serviceId=52)
 
